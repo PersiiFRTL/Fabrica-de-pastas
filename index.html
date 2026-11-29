@@ -820,6 +820,9 @@
       justify-content: flex-end;
     }
 
+    .view-modal-actions { display:flex; align-items:center; gap:8px; }
+    #mv-view-toggle { white-space:nowrap; }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -1743,7 +1746,7 @@
       <div class="modal-body">
         <div id="mv-body"></div>
       </div>
-      <div class="modal-footer"><button class="btn btn-primary" type="button" id="mv-print-btn" onclick="printCurrentViewVoucher()" hidden>Imprimir</button><button class="btn btn-ghost" onclick="closeModal('modal-view')">Cerrar</button></div>
+      <div class="modal-footer"><button type="button" class="btn btn-ghost btn-sm" id="mv-view-toggle" onclick="toggleViewMode()" hidden>Ver como texto simple</button><button class="btn btn-primary" type="button" id="mv-print-btn" onclick="printCurrentViewVoucher()" hidden>Imprimir</button><button class="btn btn-ghost" onclick="closeModal('modal-view')">Cerrar</button></div>
     </div>
   </div>
 
@@ -5500,19 +5503,56 @@
       }, 120);
     }
 
-    function openView(entityId, rowIdx) {
+    let currentViewMode = "receipt";
+    let currentViewRecord = null;
+
+    function toggleViewMode() {
+      if (!currentViewRecord || currentRole === "cliente") return;
+      currentViewMode = currentViewMode === "receipt" ? "simple" : "receipt";
+      openView(currentViewRecord.entityId, currentViewRecord.rowIdx, true);
+    }
+
+    function renderGenericRecordDocument(entity, row) {
+      const fields = entity.cols.map((column, index) =>
+        '<div class="afip-doc-row"><b>' + escapeHTML(friendlyAttributeLabel(column)) + ':</b> ' + formatCellValue(entity, row, index) + '</div>'
+      ).join("");
+      const details = (entity.details || []).filter(group => !group.transient).map(group => {
+        const lines = row.detailData?.[group.key] || [];
+        const header = '<section class="afip-doc-items-section"><div class="detail-label">' + escapeHTML(group.label || group.refLabel + "s") + '</div>';
+        if (!lines.length) return header + '<div class="text-muted">Sin detalle cargado.</div></section>';
+        const columns = [group.refLabel, ...group.extra.map(item => item.l)];
+        return header + '<table class="afip-doc-table"><thead><tr>' + columns.map(column => '<th>' + escapeHTML(friendlyAttributeLabel(column)) + '</th>').join("") + '</tr></thead><tbody>' +
+          lines.map(line => '<tr><td>' + escapeHTML(line.selected || "—") + '</td>' + group.extra.map((_, index) => '<td>' + escapeHTML(line.inputs?.[index] || line.extraSelects?.[index] || "—") + '</td>').join("") + '</tr>').join("") +
+          '</tbody></table></section>';
+      }).join("");
+      return '<div class="afip-doc"><div class="afip-doc-original">DOCUMENTO INTERNO</div><div class="afip-doc-header"><div class="afip-doc-emitter"><div class="afip-doc-brand">FÁBRICA DE PASTAS</div><div class="afip-doc-row">Registro de gestión</div></div><div class="afip-doc-meta"><div class="afip-doc-type-title">' + escapeHTML(entity.label.toLocaleUpperCase("es-AR")) + '</div><div class="afip-doc-row"><b>Número:</b> ' + escapeHTML(String(row[0] || "—")) + '</div></div></div><div class="afip-doc-client"><div>' + fields + '</div></div>' + details + '</div>';
+    }
+
+    function openView(entityId, rowIdx, preserveMode = false) {
       const e = E.find(x => x.id === entityId);
       const row = e.rows[rowIdx];
+      currentViewRecord = { entityId, rowIdx };
+      if (!preserveMode) currentViewMode = currentRole === "cliente" && !isVoucherEntity(entityId) ? "simple" : "receipt";
       document.getElementById("mv-title").textContent = row[0].replace(/<[^>]+>/g, "");
       document.getElementById("mv-class").textContent = "";
       const voucherView = isVoucherEntity(entityId);
       const modalEl = document.querySelector("#modal-view .modal");
       const printBtn = document.getElementById("mv-print-btn");
-      if (modalEl) modalEl.classList.toggle("voucher-modal", voucherView);
+      const toggle = document.getElementById("mv-view-toggle");
+      if (toggle) {
+        toggle.hidden = currentRole === "cliente";
+        toggle.textContent = currentViewMode === "receipt" ? "Ver como texto simple" : "Ver como comprobante";
+      }
+      if (modalEl) modalEl.classList.toggle("voucher-modal", currentViewMode === "receipt");
       if (printBtn) printBtn.hidden = !voucherView;
-      if (voucherView) {
+      if (voucherView && currentViewMode === "receipt") {
         document.getElementById("mv-title").textContent = `${e.singular.charAt(0).toUpperCase() + e.singular.slice(1)} ${row[0].replace(/<[^>]+>/g, "")}`;
         document.getElementById("mv-body").innerHTML = ["presupuestos", "pedidos", "comprobantesVenta"].includes(entityId) ? renderAfipVoucherHtml(entityId, row) : renderOperationalVoucherHtml(entityId, row);
+        openModal("modal-view");
+        return;
+      }
+      if (!voucherView && currentViewMode === "receipt") {
+        document.getElementById("mv-body").innerHTML = renderGenericRecordDocument(e, row);
         openModal("modal-view");
         return;
       }
