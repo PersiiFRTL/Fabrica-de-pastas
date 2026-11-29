@@ -915,6 +915,33 @@
       letter-spacing: .4px;
     }
 
+    .form-group:has(> .form-label + :required) > .form-label::after,
+    .form-group:has(> .form-label + .field-control-row :required) > .form-label::after,
+    .form-group:has(> .form-label + .street-field-control :required) > .form-label::after,
+    .client-address-inline-field > label:has(+ .street-field-control :required)::after,
+    label:has(> input:required, > select:required, > textarea:required)::before {
+      content: " *";
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .required-fields-note {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(107, 125, 93, .42);
+      outline-offset: 2px;
+    }
+
+    .modal-close:focus-visible,
+    .btn:focus-visible,
+    .field-icon-btn:focus-visible {
+      outline-offset: 3px;
+    }
+
     .form-input,
     .form-select,
     .form-textarea {
@@ -1487,6 +1514,17 @@
       margin-top: 6px;
     }
 
+    .storage-scope-note {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
     .login-toggle {
       width: 100%;
       margin-top: 8px;
@@ -1801,7 +1839,7 @@
     <div class="modal" style="width:760px;max-width:95vw;">
       <div class="modal-header">
         <div>
-          <div class="modal-title">🛒 Mi Carrito · Presupuesto y Pedido</div>
+        <div class="modal-title">🛒 Mi carrito · Solicitud de compra</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Revisá los productos seleccionados, tu domicilio de entrega y tus presupuestos/pedidos</div>
         </div>
         <button class="modal-close" type="button" onclick="closeModal('modal-cart')">×</button>
@@ -1810,7 +1848,7 @@
       <div class="modal-footer" id="cart-modal-footer">
         <button class="btn btn-ghost" type="button" onclick="clearShoppingCart()">Vaciar carrito</button>
         <button class="btn btn-ghost" type="button" onclick="closeModal('modal-cart')">Seguir viendo productos</button>
-        <button class="btn btn-primary" type="button" onclick="startCheckoutFromCart()">Revisar y confirmar pedido</button>
+        <button class="btn btn-primary" type="button" onclick="startCheckoutFromCart()">Revisar y solicitar presupuesto</button>
       </div>
     </div>
   </div>
@@ -1834,9 +1872,9 @@
 
   <div class="modal-overlay" id="modal-order-preview">
     <div class="modal" style="width:760px;max-width:96vw;">
-      <div class="modal-header"><div><div class="modal-title" id="order-preview-title">Confirmar pedido</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Revisá los productos y cantidades antes de confirmar.</div></div><button class="modal-close" type="button" onclick="cancelOrderPreview()" aria-label="Cerrar">×</button></div>
+      <div class="modal-header"><div><div class="modal-title" id="order-preview-title">Revisar solicitud de presupuesto</div><div id="order-preview-subtitle" style="font-size:12px;color:var(--text-muted);margin-top:3px;">Revisá productos, cantidades y total estimado antes de enviar la solicitud.</div></div><button class="modal-close" type="button" onclick="cancelOrderPreview()" aria-label="Cerrar">×</button></div>
       <div class="modal-body" id="order-preview-body"></div>
-      <div class="modal-footer"><button class="btn btn-ghost" type="button" onclick="cancelOrderPreview()">Volver</button><button class="btn btn-primary" type="button" id="order-preview-confirm">Confirmar pedido</button></div>
+      <div class="modal-footer"><button class="btn btn-ghost" type="button" onclick="cancelOrderPreview()">Volver</button><button class="btn btn-primary" type="button" id="order-preview-confirm">Solicitar presupuesto</button></div>
     </div>
   </div>
 
@@ -1848,7 +1886,7 @@
     </div>
   </div>
 
-  <div class="notify" id="notify"></div>
+  <div class="notify" id="notify" role="status" aria-live="polite" aria-atomic="true"></div>
   <datalist id="customer-postal-options"></datalist>
   <datalist id="customer-locality-options"></datalist>
   <datalist id="customer-street-options"></datalist>
@@ -1857,6 +1895,7 @@
     <div class="login-card">
       <div class="login-brand">Fábrica de Pastas</div>
       <h2 id="login-heading">Ingresá al sistema</h2>
+      <p class="storage-scope-note" id="storage-scope-note">Esta versión guarda las cuentas y los datos de gestión en este navegador. No se sincronizan automáticamente con otros dispositivos.</p>
       <form id="login-form">
         <label>
           Usuario
@@ -1893,7 +1932,7 @@
           <label>Altura<input type="number" id="register-height" min="1" max="99999" step="1" autocomplete="address-line2" required></label>
           <label>Usuario<input type="text" id="register-username" autocomplete="username" required></label>
           <label>Contraseña<input type="password" id="register-password" minlength="8" autocomplete="new-password" required></label>
-          <div class="register-action"><button type="button" class="btn btn-ghost btn-sm" onclick="verifyCustomerAddress(this)">Verificar domicilio</button><button type="button" class="btn btn-ghost btn-sm" id="checkout-cancel-btn" onclick="cancelCheckoutAccess()" hidden>Volver al catálogo</button><button type="submit" class="btn btn-primary">Crear cuenta</button></div>
+          <div class="register-action"><button type="button" class="btn btn-ghost btn-sm" onclick="verifyCustomerAddress(this)">Verificar domicilio</button><button type="button" class="btn btn-ghost btn-sm" id="checkout-cancel-btn" onclick="cancelCheckoutAccess()" hidden>Volver al catálogo</button><button type="submit" class="btn btn-primary" id="register-submit-btn">Crear cuenta</button></div>
           <div class="address-verify-status" data-address-status style="grid-column:1/-1">Comprobá el domicilio con el servicio oficial de Argentina.</div>
           <datalist id="register-locality-options"></datalist><datalist id="register-street-options"></datalist>
         </form>
@@ -1907,7 +1946,9 @@
       { id: "ventas", label: "Ventas", icon: "receipt" },
       { id: "produccion", label: "Producción y Mantenimiento", icon: "production" },
       { id: "compras", label: "Compras a Proveedores", icon: "building" },
-      { id: "finanzas", label: "Finanzas", icon: "wallet" },
+      // Módulo pausado temporalmente. Para volver a mostrarlo, habilitar esta sección
+      // junto con la entidad "cajaDiaria" más abajo.
+      // { id: "finanzas", label: "Finanzas", icon: "wallet" },
       { id: "geografia", label: "Datos geográficos", icon: "map" },
     ];
 
@@ -2448,10 +2489,13 @@
         ],
         details: [{ key: "detOPpago", cls: "Detalle_OrdenPago", label: "Órdenes de compra a cancelar", ref: "ordenesCompra", refLabel: "Orden de compra", extra: [{ l: "Monto a pagar", t: "number", min: 0.01, step: "0.01", defaultValue: "" }] }]
       },
+      /* Módulo Caja diaria / Finanzas pausado temporalmente.
+         Se conserva el reporte y su lógica debajo para una posible reactivación.
       {
         id: "cajaDiaria", section: "finanzas", label: "Caja diaria", singular: "reporte de caja", cls: "ReporteCaja",
         cols: ["Fecha", "Tipo", "Origen", "Contraparte", "Medio", "Importe"], rows: [], fields: []
       },
+      */
       {
         id: "provincias", section: "geografia", label: "Provincias", singular: "provincia", cls: "Provincia",
         cols: ["Provincia", "Código", "Estado"], rows: [
@@ -3455,7 +3499,7 @@
       const { count, total } = getCartTotals();
       return `<div id="screen-productos" class="screen">
         <div class="card" style="overflow:hidden;">
-          <div class="card-header" style="background:linear-gradient(125deg, #233025 0%, #354939 60%, #4b3d2e 100%);color:#fff;padding:20px 22px;">
+        <div class="card-header" style="background:linear-gradient(125deg, #233025 0%, #354939 60%, #4b3d2e 100%);color:#fff;padding:20px 22px;">
             <div>
               <div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#f3dfb6;margin-bottom:4px;">Elaboración artesanal diaria</div>
               <div class="card-title" style="color:#fff;font-size:22px;">Catálogo de Pastas, Salsas y Especialidades</div>
@@ -3463,7 +3507,7 @@
             </div>
             <div class="card-actions" style="gap:10px;">
               <button class="client-hero-btn-secondary" type="button" onclick="openCartModal()">🛒 Ver mi carrito (${count} u. · $${total.toLocaleString("es-AR")})</button>
-              <button class="client-hero-btn-primary" type="button" onclick="startCheckout()">Confirmar pedido →</button>
+              <button class="client-hero-btn-primary" type="button" onclick="startCheckout()">Solicitar presupuesto →</button>
             </div>
           </div>
           <div class="catalog-toolbar">
@@ -3587,7 +3631,7 @@
           <div style="font-size:13px;color:rgba(255,255,255,.9);">${lines.length} producto${lines.length === 1 ? "" : "s"} distinto${lines.length === 1 ? "" : "s"} · <strong>${count} unidad${count === 1 ? "" : "es"}</strong> en total</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11px;color:#f3dfb6;">Total estimado del comprobante</div>
+      <div style="font-size:11px;color:#f3dfb6;">Total estimado de la solicitud</div>
           <div style="font-size:22px;font-weight:800;color:#fff;">$${total.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
       </div>
@@ -3649,7 +3693,8 @@
         </div>` : `<div style="font-size:12px;color:var(--text-muted);">Aún no tenés presupuestos ni pedidos registrados en esta cuenta.</div>`}
       </div>` : "";
 
-      host.innerHTML = cartItemsHtml + historyHtml;
+      const storageNote = `<p class="storage-scope-note">Los pedidos y datos de cuenta registrados quedan guardados en este navegador; no se sincronizan entre dispositivos.</p>`;
+      host.innerHTML = cartItemsHtml + historyHtml + storageNote;
     }
 
     function openCartAddressForm() {
@@ -3760,8 +3805,9 @@
         const addresses = getClientAddresses(customer);
         if (cartSelectedAddressIdx >= addresses.length) cartSelectedAddressIdx = 0;
         const isRepeat = Boolean(pendingCustomerOrderRepeat);
-        document.getElementById("order-preview-title").textContent = isRepeat ? `Repetir pedido ${pendingCustomerOrderRepeat.row[0]}` : currentRole === "cliente" ? "Revisá y confirmá tu pedido" : "Confirmar pedido";
-        document.getElementById("order-preview-confirm").textContent = isRepeat ? "Continuar con nuevo pedido" : currentRole === "cliente" ? "Confirmar mi pedido" : "Confirmar y crear cuenta";
+        document.getElementById("order-preview-title").textContent = isRepeat ? `Repetir pedido ${pendingCustomerOrderRepeat.row[0]}` : currentRole === "cliente" ? "Revisá tu solicitud de presupuesto" : "Revisá tu solicitud de compra";
+        document.getElementById("order-preview-subtitle").textContent = isRepeat ? "Revisá los productos y cantidades que se copiarán a una nueva orden." : "Revisá productos, cantidades y total estimado antes de enviar la solicitud.";
+        document.getElementById("order-preview-confirm").textContent = isRepeat ? "Continuar con nuevo pedido" : currentRole === "cliente" ? "Enviar solicitud de presupuesto" : "Crear cuenta y solicitar presupuesto";
         document.getElementById("order-preview-body").innerHTML = `<div class="invoice-paper"><div class="invoice-head"><div><span class="invoice-kicker">Fábrica de Pastas</span><strong>${isRepeat ? "Resumen del nuevo pedido" : "Resumen de compra"}</strong></div><div class="invoice-title"><span>VISTA PREVIA DEL PEDIDO</span><small>Sin confirmar</small></div></div><div class="detail-block" style="margin-top:0;padding-top:14px;"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Subtotal</th></tr></thead><tbody>${lines.map(line => `<tr><td>${escapeHTML(line.product)}</td><td class="num">${line.qty}</td><td class="num">${escapeHTML(formatAmountDisplay(line.unitPrice))}</td><td class="num"><strong>${escapeHTML(formatAmountDisplay(line.subtotal))}</strong></td></tr>`).join("")}</tbody></table></div>${isRepeat ? `<p style="margin:14px 0;color:var(--text-muted);font-size:13px;">Se preparará una orden nueva basada en el pedido anterior. Podrás revisar y ajustar sus datos antes de guardarla.</p>` : currentRole === "cliente" ? `<div class="form-grid" style="margin-top:14px;"><div class="form-group"><label class="form-label" for="preview-order-type">Tipo de pedido</label><select class="form-select" id="preview-order-type">${["Mostrador", "Evento / fiesta", "Fijo semanal"].map(type => `<option${type === cartSelectedOrderType ? " selected" : ""}>${escapeHTML(type)}</option>`).join("")}</select></div><div class="form-group span2"><label class="form-label" for="preview-order-address">Domicilio de entrega</label><select class="form-select" id="preview-order-address">${addresses.map((address, index) => `<option value="${index}"${index === cartSelectedAddressIdx ? " selected" : ""}>${escapeHTML(formatAddressObject(address))}</option>`).join("")}</select></div></div>` : `<div class="afip-doc-row" style="margin-top:14px;"><b>Cliente:</b> Se completará al crear o ingresar a la cuenta.</div>`}<div class="invoice-totals"><div><span>Productos</span><strong>${count} unidades · ${lines.length} ítems</strong></div><div><span>Subtotal</span><strong>${escapeHTML(formatAmountDisplay(total))}</strong></div><div class="invoice-grand-total"><span>Total estimado</span><strong>${escapeHTML(formatAmountDisplay(total))}</strong></div></div></div>`;
         orderPreviewMode = mode;
         document.getElementById("order-preview-confirm").onclick = isRepeat ? requestRepeatOrderConfirmation : confirmOrderPreview;
@@ -3783,6 +3829,7 @@
         const products = production.detailData?.detOPprod || [];
         const materials = production.detailData?.detOPmp || [];
         document.getElementById("order-preview-title").textContent = "Repetir orden de producción";
+        document.getElementById("order-preview-subtitle").textContent = "Revisá la orden anterior antes de usarla como base.";
         document.getElementById("order-preview-confirm").textContent = "Usar como base para una nueva orden";
         document.getElementById("order-preview-body").innerHTML = `<div class="invoice-paper"><div class="invoice-head"><div><span class="invoice-kicker">Producción</span><strong>Orden anterior ${escapeHTML(production.row[0])}</strong></div><div class="invoice-title"><span>VISTA PREVIA</span><small>Base de repetición</small></div></div><div class="detail-block" style="margin-top:0;padding-top:14px;"><div class="detail-label">Productos y cantidades a fabricar</div>${products.length ? `<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Lote anterior</th><th>Vencimiento</th></tr></thead><tbody>${products.map(line => `<tr><td>${escapeHTML(line.selected || "—")}</td><td>${escapeHTML(line.inputs?.[0] || "—")}</td><td>${escapeHTML(line.inputs?.[1] || "—")}</td><td>${escapeHTML(formatDateForDisplay(line.inputs?.[2] || "—"))}</td></tr>`).join("")}</tbody></table>` : `<p>La orden anterior no tiene detalle de productos disponible.</p>`}</div>${materials.length ? `<div class="detail-block"><div class="detail-label">Materias primas asociadas</div><table><thead><tr><th>Materia prima</th><th>Cantidad</th></tr></thead><tbody>${materials.map(line => `<tr><td>${escapeHTML(line.selected || "—")}</td><td>${escapeHTML(line.inputs?.[0] || "—")}</td></tr>`).join("")}</tbody></table></div>` : ""}<p style="margin-top:14px;color:var(--text-muted);font-size:12px;">Al continuar se abrirá una nueva orden para revisar fecha, lote y responsable antes de guardarla.</p></div>`;
         orderPreviewMode = mode;
@@ -3807,9 +3854,9 @@
         const selectedAddress = getClientAddresses(customer)[cartSelectedAddressIdx];
         const items = lines.map(line => `${line.product} × ${line.qty}`).join(", ");
         requestActionConfirmation(
-          "¿Confirmar pedido del carrito?",
-          `Se registrará el pedido con ${items} (${count} unidades), por ${formatAmountDisplay(total)}, para entregar en ${selectedAddress ? formatAddressObject(selectedAddress) : "el domicilio seleccionado"}.`,
-          "Confirmar",
+          "¿Enviar solicitud de presupuesto?",
+          `Se enviará una solicitud con ${items} (${count} unidades), por un total estimado de ${formatAmountDisplay(total)}, para ${selectedAddress ? formatAddressObject(selectedAddress) : "el domicilio seleccionado"}. La fábrica confirmará la disponibilidad.`,
+          "Enviar solicitud",
           () => { cartOrderSubmissionConfirmed = true; confirmOrderPreview(); }
         );
         return;
@@ -3866,6 +3913,7 @@
       const scheduleType = repeatedOrderDraftSource?.schedule?.type || budgetOrderDraftSource?.orderType || "Mostrador";
       const deliveryDate = getFormControl("FechaEntrega")?.value || getFormControl("FechaEvento")?.value || "";
       document.getElementById("order-preview-title").textContent = "Revisá y confirmá tu pedido";
+      document.getElementById("order-preview-subtitle").textContent = "Esta orden se genera desde tu presupuesto aprobado.";
       document.getElementById("order-preview-confirm").textContent = "Confirmar y guardar pedido";
       document.getElementById("order-preview-body").innerHTML = `<div class="invoice-paper"><div class="invoice-head"><div><span class="invoice-kicker">Fábrica de Pastas</span><strong>Resumen del pedido</strong></div><div class="invoice-title"><span>CONFIRMACIÓN</span><small>Revisión final</small></div></div><div class="invoice-parties"><section><span>CLIENTE</span><strong>${escapeHTML(customerName)}</strong><small>Revisá el detalle antes de confirmar</small></section><section><span>ENTREGA</span><strong>${escapeHTML(formatAddressObject(deliveryAddress))}</strong><small>${escapeHTML(scheduleType)}${deliveryDate ? ` · ${escapeHTML(formatDateForDisplay(deliveryDate))}` : ""}</small></section></div><div class="detail-block" style="margin-top:0;padding-top:14px;"><table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Subtotal</th></tr></thead><tbody>${preparedLines.map(line => `<tr><td>${escapeHTML(line.product)}</td><td class="num">${line.quantity}</td><td class="num">${escapeHTML(formatAmountDisplay(line.unitPrice))}</td><td class="num"><strong>${escapeHTML(formatAmountDisplay(line.subtotal))}</strong></td></tr>`).join("")}</tbody></table></div><div class="invoice-totals"><div><span>Artículos</span><strong>${preparedLines.reduce((sum, line) => sum + line.quantity, 0)} unidades</strong></div><div class="invoice-grand-total"><span>Total del pedido</span><strong>${escapeHTML(formatAmountDisplay(total))}</strong></div></div></div>`;
       orderPreviewMode = "client-form";
@@ -4856,7 +4904,8 @@
       card.classList.toggle("register-wide", forCheckout);
       card.classList.remove("register-mode");
       registerPanel.classList.toggle("show", forCheckout);
-      document.getElementById("login-heading").textContent = forCheckout ? "Creá tu cuenta para continuar" : "Ingresá al sistema";
+      document.getElementById("login-heading").textContent = forCheckout ? "Creá tu cuenta para enviar la solicitud" : "Ingresá al sistema";
+      document.getElementById("register-submit-btn").textContent = forCheckout ? "Crear cuenta y enviar solicitud" : "Crear cuenta";
       toggle.textContent = "Crear nuevo usuario";
       toggle.hidden = forCheckout;
       document.getElementById("checkout-cancel-btn").hidden = !forCheckout;
@@ -5599,7 +5648,7 @@
         h += `<div class="detail-block">
           <div class="detail-label">Pagos registrados</div>
           ${payments.length ? `<table><thead><tr><th>Comprobante</th><th>Fecha</th><th>Forma de pago</th><th>Monto</th></tr></thead>
-            <tbody>${payments.map(({ receipt, line }) => `<tr><td>${escapeHTML(receipt[0])}</td><td>${escapeHTML(receipt[3] || "—")}</td><td>${escapeHTML(line.method || "—")}</td><td>${escapeHTML(formatAmountDisplay(line.amount))}</td></tr>`).join("")}</tbody></table>`
+            <tbody>${payments.map(({ receipt, line }) => `<tr><td>${escapeHTML(receipt[0])}</td><td>${escapeHTML(formatDateForDisplay(String(receipt[3] || "—")))}</td><td>${escapeHTML(line.method || "—")}</td><td>${escapeHTML(formatAmountDisplay(line.amount))}</td></tr>`).join("")}</tbody></table>`
             : `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Todavía no hay pagos registrados.</div>`}
         </div>`;
       }
@@ -5658,6 +5707,14 @@
         body += `<div class="detail-block" id="client-addresses-block"><div class="detail-label">Domicilios del cliente</div><div class="detail-rows" id="client-addresses-rows"></div><button type="button" class="add-detail-btn" style="margin-top:10px" onclick="addClientAddressRow('client-addresses-rows')">+ Agregar domicilio</button></div>`;
       }
       document.getElementById("mf-fields").innerHTML = body;
+      document.getElementById("mf-fields").insertAdjacentHTML("afterbegin", '<p class="required-fields-note">Los campos marcados con <strong aria-hidden="true">*</strong> son obligatorios.</p>');
+      document.querySelectorAll("#mf-fields .form-group").forEach((group, index) => {
+        const label = group.querySelector(":scope > .form-label");
+        const control = group.querySelector("input:not([type=hidden]), select, textarea");
+        if (!label || !control) return;
+        if (!control.id) control.id = `mf-${entityId}-${index}`;
+        label.htmlFor = control.id;
+      });
       if (entityId === "ordenesPago") document.getElementById("mf-fields").insertAdjacentHTML("afterbegin", `<div class="invoice-client-summary" style="margin-bottom:14px"><strong>Registro guiado de pago a proveedor</strong><span>1. Elegí la orden de compra · 2. Indicá medio y fecha · 3. Ingresá el importe y guardá.</span></div>`);
       if (entityId === "lotes") document.getElementById("mf-fields").insertAdjacentHTML("afterbegin", `<div class="invoice-client-summary" style="margin-bottom:14px"><strong>Existencias administradas por producción</strong><span>El stock actual es de solo lectura. Se actualiza al finalizar una orden de producción vinculada a este lote.</span></div>`);
       if (entityId === "comprobantesPago" && !editing) {
@@ -6674,8 +6731,30 @@
       })[char]);
     }
 
+    const modalReturnFocus = new Map();
+
     function openModal(id) {
-      document.getElementById(id).classList.add("open");
+      const overlay = document.getElementById(id);
+      if (!overlay) return;
+      const dialog = overlay.querySelector(".modal");
+      const title = dialog?.querySelector(".modal-title");
+      if (dialog) {
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        if (title) {
+          if (!title.id) title.id = `${id}-title`;
+          dialog.setAttribute("aria-labelledby", title.id);
+        }
+        dialog.querySelectorAll(".modal-close").forEach(button => {
+          if (!button.hasAttribute("aria-label")) button.setAttribute("aria-label", `Cerrar ${title?.textContent.trim() || "ventana"}`);
+        });
+        if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
+      }
+      modalReturnFocus.set(id, document.activeElement);
+      overlay.classList.add("open");
+      const firstControl = [...(dialog?.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') || [])]
+        .find(element => element.getClientRects().length > 0);
+      (firstControl || dialog)?.focus();
     }
 
     function requestActionConfirmation(title, message, confirmLabel, onConfirm) {
@@ -6705,7 +6784,10 @@
         return;
       }
       if (id === "modal-action-confirm") pendingActionConfirmation = null;
-      document.getElementById(id).classList.remove("open");
+      document.getElementById(id)?.classList.remove("open");
+      const returnTarget = modalReturnFocus.get(id);
+      modalReturnFocus.delete(id);
+      if (returnTarget?.isConnected && returnTarget.getClientRects().length) returnTarget.focus();
     }
 
     function openContextDialog(title, body, onSave) {
@@ -7678,6 +7760,7 @@
         card.classList.toggle("register-wide", showingRegistration);
         document.getElementById("toggle-register-btn").textContent = showingRegistration ? "Volver a ingresar" : "Crear nuevo usuario";
         document.getElementById("login-heading").textContent = showingRegistration ? "Crear tu cuenta" : "Ingresá al sistema";
+        document.getElementById("register-submit-btn").textContent = "Crear cuenta";
         renderRegisterGeographyFields();
       });
 
@@ -7727,15 +7810,40 @@
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
-          if (document.getElementById("modal-action-confirm")?.classList.contains("open")) {
+          const openOverlays = [...document.querySelectorAll(".modal-overlay.open")];
+          const topOverlay = openOverlays[openOverlays.length - 1];
+          if (topOverlay?.id === "modal-action-confirm") {
             cancelPendingActionConfirmation();
             return;
           }
-          if (document.getElementById("modal-cart-address")?.classList.contains("open")) {
-            closeModal("modal-cart-address");
+          if (topOverlay) {
+            closeModal(topOverlay.id);
             return;
           }
           closeCustomerProfile();
+          return;
+        }
+        if (event.key === "Tab") {
+          const openOverlays = [...document.querySelectorAll(".modal-overlay.open")];
+          const topOverlay = openOverlays[openOverlays.length - 1];
+          const dialog = topOverlay?.querySelector(".modal");
+          if (!dialog) return;
+          const focusable = [...dialog.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length > 0 && element.getAttribute("aria-hidden") !== "true");
+          if (!focusable.length) {
+            event.preventDefault();
+            dialog.focus();
+            return;
+          }
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+          }
         }
       });
     }
